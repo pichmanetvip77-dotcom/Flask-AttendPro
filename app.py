@@ -6,13 +6,13 @@
 
 from flask import Flask, send_file, request, jsonify
 import datetime, json, os
-
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@khmermart.com")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin1234")
+DATA_FILE = "users_activity.json"
 app = Flask(__name__)
-DATA_FILE = 'users_activity.json'
+
 
 # គណនីគោលរបស់ Admin សម្រាប់ចូលមើលផ្ទាំងគ្រប់គ្រង
-
-
 
 def load_users_data():
     """អានទិន្នន័យអ្នកប្រើប្រាស់ និងទំនិញដែលបានជ្រើសរើសពីឯកសារ JSON។"""
