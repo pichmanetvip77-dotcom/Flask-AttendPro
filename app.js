@@ -401,42 +401,15 @@ function closeCheckoutModal() {
     document.getElementById('checkoutModal').classList.add('hidden');
 }
 
-async function submitOrder(event) {
+function submitOrder(event) {
     event.preventDefault();
     const name = document.getElementById('custName').value;
     const phone = document.getElementById('custPhone').value;
     const address = document.getElementById('custAddress').value;
     const payment = document.getElementById('paymentMethod').value;
-const totalOrderUSD = cart.reduce(
-    (sum, item) => sum + (item.price * item.quantity),
-    0
-);
 
-const orderData = {
-    email: currentUser?.email || "",
-    customerName: name,
-    phone: phone,
-    address: address,
-    payment: payment,
-    totalUSD: totalOrderUSD,
-    items: cart
-};
-const response = await fetch(
-  "https://flask-attendpro.onrender.com/api/orders"
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(orderData)
-    }
-);
-
-if (!response.ok) {
-    alert("ការបញ្ជាទិញបរាជ័យ");
-    return;
-}
     if (currentUser && currentUser.email && adminUserLogs[currentUser.email]) {
+        const totalOrderUSD = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
         adminUserLogs[currentUser.email].completedOrders = adminUserLogs[currentUser.email].completedOrders || [];
         adminUserLogs[currentUser.email].completedOrders.push({
             orderTime: new Date().toLocaleString('km-KH'),
