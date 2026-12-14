@@ -413,6 +413,7 @@ const totalOrderUSD = cart.reduce(
 );
 
 const orderData = {
+    email: currentUser?.email || "",
     customerName: name,
     phone: phone,
     address: address,
@@ -420,9 +421,8 @@ const orderData = {
     totalUSD: totalOrderUSD,
     items: cart
 };
-
 const response = await fetch(
-    "https://URL-របស់អ្នក.onrender.com/api/orders",
+  "https://flask-attendpro.onrender.com/api/orders"
     {
         method: "POST",
         headers: {
@@ -437,7 +437,6 @@ if (!response.ok) {
     return;
 }
     if (currentUser && currentUser.email && adminUserLogs[currentUser.email]) {
-        const totalOrderUSD = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
         adminUserLogs[currentUser.email].completedOrders = adminUserLogs[currentUser.email].completedOrders || [];
         adminUserLogs[currentUser.email].completedOrders.push({
             orderTime: new Date().toLocaleString('km-KH'),
