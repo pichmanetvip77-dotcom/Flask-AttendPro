@@ -225,30 +225,64 @@ function fillAdminDemoCredentials() {
     document.getElementById('loginPasswordInput').value = ADMIN_CREDENTIALS.password;
 }
 
-function submitUnifiedLogin(event) {
+async function submitOrder(event) {
     event.preventDefault();
-    const emailInput = document.getElementById('loginEmailInput').value.trim().toLowerCase();
-    const passwordInput = document.getElementById('loginPasswordInput').value.trim();
-    if (!emailInput || !passwordInput) return;
 
-    if (emailInput === ADMIN_CREDENTIALS.email && passwordInput === ADMIN_CREDENTIALS.password) {
-        currentUser = { email: emailInput, name: "អ្នកគ្រប់គ្រង (Admin)", role: "admin" };
-        localStorage.setItem('khmerShopCurrentUser', JSON.stringify(currentUser));
-        document.getElementById('unifiedLoginModal').classList.add('hidden');
-        document.getElementById('loginEmailInput').value = "";
-        document.getElementById('loginPasswordInput').value = "";
-        pendingProductId = null;
-        updateUserBadge();
-        switchToAdminDashboard();
-        showToast("ចូលគណនី Admin ជោគជ័យ!", "សូមស្វាគមន៍មកកាន់ផ្ទាំងគ្រប់គ្រង Admin។");
-        return;
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const payment = document.getElementById("paymentMethod").value;
+
+    const totalOrderUSD = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
+
+    const orderData = {
+        email: currentUser?.email || "",
+        customerName: name,
+        phone: phone,
+        address: address,
+        payment: payment,
+        totalUSD: totalOrderUSD,
+        items: cart
+    };
+
+    try {
+        const response = await fetch(
+            "https://flask-attendpro.onrender.com/api/orders",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(orderData)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Order failed");
+        }
+
+        cart = [];
+        saveCart();
+        updateCartUI();
+        closeCheckoutModal();
+        document.getElementById("checkoutForm").reset();
+
+        showToast(
+            "ការកម្ម៉ង់ជោគជ័យ!",
+            `សូមអរគុណ ${name}!`
+        );
+
+    } catch (error) {
+        console.error(error);
+        showToast(
+            "ការកម្ម៉ង់បរាជ័យ",
+            "សូមពិនិត្យការភ្ជាប់ Internet ហើយសាកល្បងម្ដងទៀត។"
+        );
     }
-
-    if (adminUserLogs[emailInput] && adminUserLogs[emailInput].password && adminUserLogs[emailInput].password !== passwordInput) {
-        showToast("ពាក្យសម្ងាត់មិនត្រឹមត្រូវ!", "សូមបញ្ចូលពាក្យសម្ងាត់ឱ្យបានត្រឹមត្រូវ។");
-        return;
-    }
-
+}
     currentUser = { email: emailInput, password: passwordInput, name: emailInput.split('@')[0], role: "customer" };
     localStorage.setItem('khmerShopCurrentUser', JSON.stringify(currentUser));
     cart = (adminUserLogs[emailInput] && adminUserLogs[emailInput].cartItems) ? [...adminUserLogs[emailInput].cartItems] : [];
