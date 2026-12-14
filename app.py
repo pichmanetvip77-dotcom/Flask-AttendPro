@@ -94,7 +94,6 @@ def track_cart():
 @app.route('/api/admin/users', methods=['GET'])
 def get_admin_users():
     """ផ្តល់បញ្ជី Email និងទំនិញទាំងអស់សម្រាប់ផ្ទាំង Admin។"""
-    return jsonify(load_users_data())
 return jsonify(load_users_data())
 
 if __name__ == '__main__':
