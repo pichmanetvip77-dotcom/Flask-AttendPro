@@ -91,11 +91,9 @@ def track_cart():
     return jsonify({"status": "success", "message": "បានរក្សាទុកទិន្នន័យកន្ត្រក!"})
 
 
-@app.route('/api/admin/users', methods=['GET'])
 def get_admin_users():
     """ផ្តល់បញ្ជី Email និងទំនិញទាំងអស់សម្រាប់ផ្ទាំង Admin។"""
-return jsonify(load_users_data())
-
+    return jsonify(load_users_data())
 if __name__ == '__main__':
     print("Server កំពុងដំណើរការនៅ៖ http://localhost:5000")
     app.run(host='0.0.0.0', port=5000, debug=True)
