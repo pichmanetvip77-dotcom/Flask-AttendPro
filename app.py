@@ -11,8 +11,7 @@ app = Flask(__name__)
 DATA_FILE = 'users_activity.json'
 
 # គណនីគោលរបស់ Admin សម្រាប់ចូលមើលផ្ទាំងគ្រប់គ្រង
-ADMIN_EMAIL = "admin@khmermart.com"
-ADMIN_PASSWORD = "admin1234"
+
 
 
 def load_users_data():
