@@ -11,7 +11,3 @@
    `python app.py`
 3. បើក Browser ហើយចូលទៅកាន់៖
    `http://localhost:5000`
-
-## គណនី Admin សាកល្បង៖
-- Email: `admin@khmermart.com`
-- Password: `admin1234`
