@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ហាងលក់ទំនិញអនឡាញ - ទំនិញ ២៥ មុខ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white"><i class="fa-solid fa-store"></i></div>
+                <span class="font-bold text-lg">ហាងទំនិញខ្មែរ</span>
+            </div>
+            <input type="text" id="searchInputDesktop" oninput="handleSearch(this.value)" placeholder="ស្វែងរកទំនិញទាំង ២៥ មុខ..." class="hidden md:block flex-1 max-w-md px-4 py-2 bg-slate-100 rounded-full text-sm outline-none">
+            <input type="text" id="searchInputMobile" oninput="handleSearch(this.value)" class="hidden">
+            <div class="flex items-center gap-2">
+                <button id="headerLoginBtn" onclick="openUnifiedLoginModal()" class="px-4 py-2 bg-slate-900 text-white rounded-full text-xs sm:text-sm font-semibold">ចូលគណនី</button>
+                <div id="userAccountBadge" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-xs">
+                    <i id="userRoleIcon" class="fa-solid fa-circle-user"></i>
+                    <span id="currentUserEmailText" class="font-semibold"></span>
+                    <button id="quickAdminSwitchBtn" onclick="toggleAdminView()" class="hidden px-2 py-0.5 bg-indigo-600 text-white rounded-full text-[11px]">ផ្ទាំងគ្រប់គ្រង</button>
+                    <button onclick="logoutAccount()" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+                <button onclick="openPythonModal()" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-full text-xs sm:text-sm font-medium"><i class="fa-brands fa-python text-blue-600"></i></button>
+                <button onclick="toggleCart()" class="px-4 py-2 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping"></i><span id="cartBadge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="storefrontView">
+        <main id="productsSection" class="max-w-7xl mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl sm:text-2xl font-bold">បញ្ជីទំនិញទាំង ២៥ មុខ</h3>
+                <span id="productCountText" class="text-sm text-slate-500"></span>
+            </div>
+            <div id="categoryButtons" class="flex flex-wrap gap-2 mb-6"></div>
+            <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+            <div id="emptyState" class="hidden text-center py-12">រកមិនឃើញទំនិញទេ</div>
+        </main>
+    </div>
+
+    <section id="adminDashboardView" class="hidden max-w-7xl mx-auto px-4 py-8">
+        <div class="flex justify-between items-center bg-white p-6 rounded-2xl border mb-6">
+            <h2 class="text-xl font-bold">ផ្ទាំងគ្រប់គ្រង Admin</h2>
+            <div class="flex gap-2">
+                <button onclick="clearAdminLogs()" class="px-3 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold">សម្អាត</button>
+                <button onclick="switchToStorefront()" class="px-3 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold">ទៅទំព័រហាង</button>
+                <button onclick="logoutAccount()" class="px-3 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">ចាកចេញ</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 bg-white p-4 rounded-2xl border text-center">
+            <div><div class="text-xs text-slate-500">អតិថិជន</div><div id="adminTotalUsers" class="font-bold text-lg">0 នាក់</div></div>
+            <div><div class="text-xs text-slate-500">ទំនិញក្នុងកន្ត្រក</div><div id="adminTotalItemsPicked" class="font-bold text-lg">0 មុខ</div></div>
+            <div><div class="text-xs text-slate-500">កម្ម៉ង់ជោគជ័យ</div><div id="adminTotalOrdersCount" class="font-bold text-lg">0 លើក</div></div>
+            <div><div class="text-xs text-slate-500">ទឹកប្រាក់សរុប</div><div id="adminTotalRevenue" class="font-bold text-lg text-emerald-600">$0.00</div></div>
+        </div>
+        <input type="text" id="adminEmailSearchInput" oninput="renderAdminDashboard()" placeholder="ស្វែងរកតាម Email..." class="w-full max-w-sm mb-4 px-4 py-2 bg-white border rounded-xl text-sm">
+        <div id="adminUsersListContainer" class="space-y-3"></div>
+    </section>
+
+    <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden relative">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 w-9 h-9 bg-white rounded-full shadow"><i class="fa-solid fa-xmark"></i></button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCart()" class="absolute inset-0 bg-slate-900/50"></div>
+        <div class="absolute inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col">
+            <div class="p-5 border-b flex justify-between items-center">
+                <h3 class="font-bold text-lg">កន្ត្រកទំនិញ</h3>
+                <button onclick="toggleCart()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+            <div id="cartFooter" class="p-5 border-t bg-slate-50 hidden">
+                <div class="flex justify-between text-sm mb-1"><span>ចំនួន៖</span><span id="cartTotalItems">0 មុខ</span></div>
+                <div class="flex justify-between font-bold text-base mb-3"><span>សរុប៖</span><div><span id="cartTotalUSD" class="text-blue-600">$0.00</span> <small id="cartTotalKHR" class="text-slate-500 font-normal"></small></div></div>
+                <button onclick="openCheckoutModal()" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl">បន្តទៅបញ្ជាទិញ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">ព័ត៌មានដឹកជញ្ជូន</h3><button onclick="closeCheckoutModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-3">
+                <input type="text" id="custName" required placeholder="ឈ្មោះអតិថិជន" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
+                <input type="tel" id="custPhone" required placeholder="លេខទូរស័ព្ទ" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
+                <textarea id="custAddress" required placeholder="អាសយដ្ឋានដឹកជញ្ជូន" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm"></textarea>
+                <select id="paymentMethod" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
+                    <option value="COD">ទូទាត់ពេលទទួលទំនិញ</option>
+                    <option value="ABA Pay">ABA Pay</option>
+                </select>
+                <div class="text-sm font-bold text-blue-700">សរុប៖ <span id="checkoutTotalDisplay">$0.00</span></div>
+                <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-bold rounded-xl">បញ្ជាក់ការកម្ម៉ង់</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="unifiedLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-xl">ចូលគណនី (Login)</h3><button onclick="closeUnifiedLoginModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <p id="loginModalSubtitle" class="text-xs text-slate-500 mb-4"></p>
+            <form onsubmit="submitUnifiedLogin(event)" class="space-y-3">
+                <input type="email" id="loginEmailInput" required placeholder="Email" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
+                <div class="relative">
+                    <input type="password" id="loginPasswordInput" required minlength="4" placeholder="Password" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400"><i id="passwordEyeIcon" class="fa-regular fa-eye"></i></button>
+                </div>
+                <div class="bg-indigo-50 p-3 rounded-xl text-xs flex justify-between items-center">
+                    <div>Admin: <b>admin@khmermart.com</b> / <b>admin1234</b></div>
+                    <button type="button" onclick="fillAdminDemoCredentials()" class="px-2 py-1 bg-indigo-600 text-white rounded-md">បំពេញ</button>
+                </div>
+                <button type="submit" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl">ចូលប្រើប្រាស់</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="pythonModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center mb-3"><h3 class="font-bold">កូដ Python (app.py)</h3><button onclick="closePythonModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <button onclick="copyPythonCode()" class="self-end mb-2 px-3 py-1 bg-blue-600 text-white rounded-lg text-xs">ចម្លងកូដ</button>
+            <pre id="pythonCodeBlock" class="flex-1 overflow-auto bg-slate-900 text-slate-100 p-4 rounded-xl text-xs"><code># សូមមើលឯកសារ app.py ដែលបានវេចខ្ចប់រួមគ្នា</code></pre>
+        </div>
+    </div>
+
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl">
+        <div id="toastTitle" class="text-sm font-bold"></div>
+        <div id="toastMessage" class="text-xs text-slate-300"></div>
+    </div>
+    <footer class="bg-slate-900 text-slate-300 mt-12 rounded-t-[3rem]">
+    <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+            <h2 class="text-2xl font-bold text-white mb-4">
+                <i class="fa-solid fa-store text-blue-500"></i>
+                ហាងទំនិញខ្មែរ
+            </h2>
+            <p>ហាងលក់ទំនិញអនឡាញដែលមានគុណភាព និងតម្លៃសមរម្យ។</p>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-bold text-white mb-4">ទំនាក់ទំនងយើងខ្ញុំ</h3>
+            <p>📞 061651087/0976757157</p>
+            <p>📍 ភ្នំពេញ ប្រទេសកម្ពុជា</p>
+            <p>🕒 ៨:០០ ព្រឹក - ៨:០០ យប់</p>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-bold text-white mb-4">ការទូទាត់</h3>
+            <span>ABA Pay</span> ·
+            <span>ACLEDA</span> ·
+            <span>Wing</span>
+        </div>
+    </div>
+
+    <div class="border-t border-slate-700 py-5 text-center">
+        © ២០២៥ ហាងទំនិញខ្មែរ - រក្សាសិទ្ធិគ្រប់យ៉ាង
+    </div>
+</footer>
+    <script src="app.js"></script>
+</body>
+</html>
